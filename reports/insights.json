@@ -1,0 +1,255 @@
+{
+  "summary": {
+    "total_records": 8000,
+    "total_purchased_units": 946310,
+    "total_sold_units": 775677,
+    "total_wasted_units": 46179,
+    "overall_waste_rate_pct": 4.88,
+    "overall_sell_through_pct": 81.97,
+    "date_range": {
+      "start": "2025-01-01",
+      "end": "2025-12-31"
+    }
+  },
+  "waste_level_distribution": {
+    "counts": {
+      "Low": 4331,
+      "Medium": 2397,
+      "High": 1272
+    },
+    "percentages": {
+      "Low": 54.14,
+      "Medium": 29.96,
+      "High": 15.9
+    }
+  },
+  "by_business_type": {
+    "Cafeteria": {
+      "records": 1572,
+      "avg_daily_demand": 62.86,
+      "avg_purchase": 70.12,
+      "avg_waste": 3.26,
+      "waste_rate_pct": 3.61,
+      "sell_through_pct": 85.45
+    },
+    "Cloud Kitchen": {
+      "records": 1569,
+      "avg_daily_demand": 103.58,
+      "avg_purchase": 116.02,
+      "avg_waste": 5.52,
+      "waste_rate_pct": 3.73,
+      "sell_through_pct": 85.2
+    },
+    "Restaurant": {
+      "records": 2455,
+      "avg_daily_demand": 83.43,
+      "avg_purchase": 93.56,
+      "avg_waste": 4.54,
+      "waste_rate_pct": 3.89,
+      "sell_through_pct": 84.81
+    },
+    "Supermarket": {
+      "records": 2404,
+      "avg_daily_demand": 156.1,
+      "avg_purchase": 176.52,
+      "avg_waste": 8.84,
+      "waste_rate_pct": 3.86,
+      "sell_through_pct": 84.78
+    }
+  },
+  "by_food_category": {
+    "Bakery": {
+      "records": 1247,
+      "avg_daily_demand": 104.82,
+      "avg_purchase": 117.07,
+      "avg_waste": 5.66,
+      "waste_rate_pct": 4.17,
+      "sell_through_pct": 84.67,
+      "avg_shelf_life_days": 3.1
+    },
+    "Dairy": {
+      "records": 1162,
+      "avg_daily_demand": 105.9,
+      "avg_purchase": 119.28,
+      "avg_waste": 4.56,
+      "waste_rate_pct": 2.83,
+      "sell_through_pct": 85.25,
+      "avg_shelf_life_days": 6.9
+    },
+    "Fruits": {
+      "records": 1431,
+      "avg_daily_demand": 105.41,
+      "avg_purchase": 118.13,
+      "avg_waste": 4.98,
+      "waste_rate_pct": 3.39,
+      "sell_through_pct": 85.01,
+      "avg_shelf_life_days": 5.1
+    },
+    "Meat": {
+      "records": 1252,
+      "avg_daily_demand": 106.15,
+      "avg_purchase": 118.36,
+      "avg_waste": 5.31,
+      "waste_rate_pct": 3.53,
+      "sell_through_pct": 85.27,
+      "avg_shelf_life_days": 4.0
+    },
+    "Prepared Food": {
+      "records": 1479,
+      "avg_daily_demand": 102.96,
+      "avg_purchase": 118.67,
+      "avg_waste": 9.03,
+      "waste_rate_pct": 5.58,
+      "sell_through_pct": 84.54,
+      "avg_shelf_life_days": 1.6
+    },
+    "Vegetables": {
+      "records": 1429,
+      "avg_daily_demand": 105.68,
+      "avg_purchase": 118.24,
+      "avg_waste": 4.68,
+      "waste_rate_pct": 3.03,
+      "sell_through_pct": 85.32,
+      "avg_shelf_life_days": 5.9
+    }
+  },
+  "by_day_of_week": {
+    "Monday": {
+      "records": 1129,
+      "avg_demand": 103.49,
+      "avg_purchase": 116.97,
+      "avg_waste": 5.68,
+      "waste_rate_pct": 3.81
+    },
+    "Tuesday": {
+      "records": 1076,
+      "avg_demand": 105.95,
+      "avg_purchase": 118.36,
+      "avg_waste": 5.41,
+      "waste_rate_pct": 3.67
+    },
+    "Wednesday": {
+      "records": 1198,
+      "avg_demand": 106.63,
+      "avg_purchase": 116.55,
+      "avg_waste": 4.89,
+      "waste_rate_pct": 3.56
+    },
+    "Thursday": {
+      "records": 1171,
+      "avg_demand": 104.38,
+      "avg_purchase": 119.14,
+      "avg_waste": 6.72,
+      "waste_rate_pct": 4.21
+    },
+    "Friday": {
+      "records": 1144,
+      "avg_demand": 104.67,
+      "avg_purchase": 118.33,
+      "avg_waste": 5.83,
+      "waste_rate_pct": 3.88
+    },
+    "Saturday": {
+      "records": 1171,
+      "avg_demand": 105.83,
+      "avg_purchase": 120.12,
+      "avg_waste": 5.87,
+      "waste_rate_pct": 3.71
+    },
+    "Sunday": {
+      "records": 1111,
+      "avg_demand": 104.66,
+      "avg_purchase": 118.56,
+      "avg_waste": 6.01,
+      "waste_rate_pct": 3.71
+    }
+  },
+  "by_month": {
+    "1": {
+      "month_name": "Jan",
+      "avg_demand": 107.27,
+      "avg_waste": 6.03,
+      "waste_rate_pct": 3.92
+    },
+    "2": {
+      "month_name": "Feb",
+      "avg_demand": 104.74,
+      "avg_waste": 4.55,
+      "waste_rate_pct": 3.45
+    },
+    "3": {
+      "month_name": "Mar",
+      "avg_demand": 103.63,
+      "avg_waste": 5.98,
+      "waste_rate_pct": 3.91
+    },
+    "4": {
+      "month_name": "Apr",
+      "avg_demand": 106.16,
+      "avg_waste": 5.73,
+      "waste_rate_pct": 3.53
+    },
+    "5": {
+      "month_name": "May",
+      "avg_demand": 106.81,
+      "avg_waste": 5.81,
+      "waste_rate_pct": 3.84
+    },
+    "6": {
+      "month_name": "Jun",
+      "avg_demand": 103.55,
+      "avg_waste": 4.68,
+      "waste_rate_pct": 3.49
+    },
+    "7": {
+      "month_name": "Jul",
+      "avg_demand": 104.43,
+      "avg_waste": 6.24,
+      "waste_rate_pct": 3.85
+    },
+    "8": {
+      "month_name": "Aug",
+      "avg_demand": 102.7,
+      "avg_waste": 5.87,
+      "waste_rate_pct": 3.92
+    },
+    "9": {
+      "month_name": "Sep",
+      "avg_demand": 105.83,
+      "avg_waste": 5.83,
+      "waste_rate_pct": 3.84
+    },
+    "10": {
+      "month_name": "Oct",
+      "avg_demand": 104.24,
+      "avg_waste": 6.73,
+      "waste_rate_pct": 4.1
+    },
+    "11": {
+      "month_name": "Nov",
+      "avg_demand": 105.94,
+      "avg_waste": 5.49,
+      "waste_rate_pct": 3.9
+    },
+    "12": {
+      "month_name": "Dec",
+      "avg_demand": 105.66,
+      "avg_waste": 6.23,
+      "waste_rate_pct": 3.76
+    }
+  },
+  "by_promotion": {
+    "No": {
+      "records": 6449,
+      "avg_demand": 98.77,
+      "avg_waste": 5.89,
+      "waste_rate_pct": 4.11
+    },
+    "Yes": {
+      "records": 1551,
+      "avg_demand": 131.42,
+      "avg_waste": 5.29,
+      "waste_rate_pct": 2.5
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "run_mode": "EXTENSIVE",
+  "training_timestamp": "2026-11-22T06:51:43.722326+00:00",
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "sklearn_version": "1.9.1",
+  "random_state": 42,
+  "service_level": 0.9,
+  "safety_buffer_pct": 27.66,
+  "safety_buffer_fraction": 0.2766,
+  "dataset_rows": 8000,
+  "date_range": {
+    "start": "2025-01-01",
+    "end": "2025-12-31"
+  },
+  "split_summary": {
+    "chronological_cutoff": "2025-10-20",
+    "train_period": "2025-01-01 to 2025-10-19",
+    "test_period": "2025-10-20 to 2025-12-31",
+    "train_rows_total": 6446,
+    "test_rows_total": 1554,
+    "train_rows_demand": 6276,
+    "test_rows_demand": 1514,
+    "stratified_train_rows": 6400,
+    "stratified_test_rows": 1600
+  },
+  "business_types": [
+    "Restaurant",
+    "Cafeteria",
+    "Cloud Kitchen",
+    "Supermarket"
+  ],
+  "food_categories": [
+    "Bakery",
+    "Dairy",
+    "Fruits",
+    "Meat",
+    "Prepared Food",
+    "Vegetables"
+  ],
+  "weather_types": [
+    "Sunny",
+    "Rainy",
+    "Cloudy",
+    "Hot"
+  ],
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ]
+}

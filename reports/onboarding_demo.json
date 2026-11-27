@@ -1,0 +1,210 @@
+{
+  "client_name": "Saffron & Cedar Kitchens",
+  "client_slug": "saffron_cedar_kitchens",
+  "outlet_format": "All formats",
+  "adaptation_date": "2026-11-26T08:33:02.352452+00:00",
+  "auto_update_enabled": false,
+  "service_level": 0.8,
+  "buffer_pct": 10.79,
+  "buffer_source": "client validation folds",
+  "update_history": [
+    {
+      "date": "2026-11-26T08:33:02.352452+00:00",
+      "rows_used": 8736,
+      "archived_log_rows": 0,
+      "demand_accuracy_pct": 89.9,
+      "buffer_pct": 10.79,
+      "held_out_metrics": {
+        "demand": {
+          "standard": {
+            "mae": 16.897,
+            "rmse": 22.093,
+            "r2": 0.696
+          },
+          "tuned": {
+            "mae": 10.681,
+            "rmse": 14.331,
+            "r2": 0.872
+          }
+        },
+        "risk": {
+          "standard": {
+            "accuracy": 0.39,
+            "macro_f1": 0.267
+          },
+          "tuned": {
+            "accuracy": 0.672,
+            "macro_f1": 0.403
+          }
+        },
+        "waste": {
+          "standard": {
+            "mae": 3.63,
+            "rmse": 5.731,
+            "r2": -3.348
+          },
+          "tuned": {
+            "mae": 1.207,
+            "rmse": 1.614,
+            "r2": 0.655
+          }
+        }
+      }
+    }
+  ],
+  "data_period": {
+    "start": "2025-11-24",
+    "end": "2026-11-22"
+  },
+  "total_rows": 8736,
+  "distinct_days": 364,
+  "held_out_rows": 2184,
+  "held_out_days": 91,
+  "derived_labels": false,
+  "client_reliability": {
+    "measured_on_date": "2026-11-26",
+    "held_out_rows": 2184,
+    "held_out_days": 91,
+    "service_level_pct": 80,
+    "buffer_pct": 10.79,
+    "demand": {
+      "tuned_mae": 10.68,
+      "naive_mae": 16.0,
+      "avg_actual_demand": 106.2,
+      "demand_err_pct": 10.1,
+      "demand_accuracy_pct": 89.9
+    },
+    "coverage": {
+      "coverage_pct": 81.6,
+      "avg_extra_units": 16.8,
+      "extra_pct_of_demand": 15.8
+    },
+    "waste_warning": {
+      "too_few_high_cases": true,
+      "num_actual_high": 4,
+      "num_flagged_high": 0,
+      "num_warned_high": 3,
+      "high_recall_pct": 0.0,
+      "risk_accuracy_pct": 67.2,
+      "mode_level": "Medium",
+      "mode_accuracy_pct": 81.4,
+      "high_precision_pct": 0.0
+    },
+    "per_category": [
+      {
+        "category": "Bakery",
+        "avg_daily_demand": 104.7,
+        "typical_demand_error": 10.39,
+        "demand_accuracy_pct": 90.1,
+        "avg_waste_units": 6.2,
+        "typical_waste_error": 1.51
+      },
+      {
+        "category": "Dairy",
+        "avg_daily_demand": 104.2,
+        "typical_demand_error": 10.34,
+        "demand_accuracy_pct": 90.1,
+        "avg_waste_units": 3.4,
+        "typical_waste_error": 1.05
+      },
+      {
+        "category": "Fruits",
+        "avg_daily_demand": 103.0,
+        "typical_demand_error": 10.2,
+        "demand_accuracy_pct": 90.1,
+        "avg_waste_units": 3.2,
+        "typical_waste_error": 1.01
+      },
+      {
+        "category": "Meat",
+        "avg_daily_demand": 107.9,
+        "typical_demand_error": 10.67,
+        "demand_accuracy_pct": 90.1,
+        "avg_waste_units": 3.4,
+        "typical_waste_error": 1.05
+      },
+      {
+        "category": "Prepared Food",
+        "avg_daily_demand": 111.5,
+        "typical_demand_error": 11.69,
+        "demand_accuracy_pct": 89.5,
+        "avg_waste_units": 6.5,
+        "typical_waste_error": 1.57
+      },
+      {
+        "category": "Vegetables",
+        "avg_daily_demand": 105.7,
+        "typical_demand_error": 10.81,
+        "demand_accuracy_pct": 89.8,
+        "avg_waste_units": 3.3,
+        "typical_waste_error": 1.04
+      }
+    ],
+    "waste_over_time": {
+      "has_8_weeks": true,
+      "first_4w_waste_rate_pct": 3.7,
+      "latest_4w_waste_rate_pct": 3.6,
+      "change_pp": -0.1
+    }
+  },
+  "models_adapted": {
+    "demand": {
+      "decision": "tuned",
+      "reason": "Tuned CV MAE strictly improved over Base",
+      "cv_scores": {
+        "base_cv_mae": 16.476,
+        "tuned_cv_mae": 10.87
+      },
+      "held_out_metrics": {
+        "standard": {
+          "mae": 16.897,
+          "rmse": 22.093,
+          "r2": 0.696
+        },
+        "tuned": {
+          "mae": 10.681,
+          "rmse": 14.331,
+          "r2": 0.872
+        }
+      }
+    },
+    "risk": {
+      "decision": "tuned",
+      "reason": "Tuned CV Macro F1 strictly improved over Base",
+      "cv_scores": {
+        "base_cv_macro_f1": 0.282,
+        "tuned_cv_macro_f1": 0.4
+      },
+      "held_out_metrics": {
+        "standard": {
+          "accuracy": 0.39,
+          "macro_f1": 0.267
+        },
+        "tuned": {
+          "accuracy": 0.672,
+          "macro_f1": 0.403
+        }
+      }
+    },
+    "waste": {
+      "decision": "tuned",
+      "reason": "Tuned CV MAE strictly improved over Base",
+      "cv_scores": {
+        "base_cv_mae": 3.604,
+        "tuned_cv_mae": 1.227
+      },
+      "held_out_metrics": {
+        "standard": {
+          "mae": 3.63,
+          "rmse": 5.731,
+          "r2": -3.348
+        },
+        "tuned": {
+          "mae": 1.207,
+          "rmse": 1.614,
+          "r2": 0.655
+        }
+      }
+    }
+  }
+}

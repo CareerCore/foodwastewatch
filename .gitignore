@@ -1,0 +1,65 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.env
+.env*
+.venv/
+venv/
+ENV/
+env/
+
+# Testing & Coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Internal source & raw training records (local-only)
+_source/
+data/raw/outlet_inventory_2025.csv
+
+# Base-training & dev tools (local-only)
+foodwastewatch/train.py
+foodwastewatch/modeling.py
+foodwastewatch/evaluation.py
+foodwastewatch/splits.py
+foodwastewatch/features.py
+foodwastewatch/insights.py
+foodwastewatch/report.py
+scripts/
+tests/
+reports/figures/
+docs/screenshots/
+requirements-dev.txt
+
+# Runtime live operational data & non-delivered clients (local-only)
+data/live/
+data/clients/*
+!data/clients/active.json
+!data/clients/saffron_cedar_kitchens/
+models/clients/*
+!models/clients/saffron_cedar_kitchens/
+
+# Local-only execution records & docs/*.md
+docs/*.md
+docs/PROJECT_CONTEXT.md
+docs/RUN_PROCESS.md
+docs/STATE_REPORT.md
+docs/IMAGES_NEEDED.md
+
+# OS, IDE, temp, logs, archives & bundles
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+*.log
+*.bundle
+*.zip
+*.tmp
+*.bak
+*.swp
+*~

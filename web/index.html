@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodWasteWatch — Perishable Demand & Waste Planning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Local Chart.js 4.4.1 UMD build (offline capable) -->
+  <script src="vendor/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="brand-wrapper">
+      <div class="brand-title">FoodWasteWatch</div>
+      <div class="brand-subtitle" id="header-brand-subtitle">Perishable Demand & Waste Planning</div>
+    </div>
+    <div class="header-actions">
+      <!-- Segmented View Switcher: Client | Admin -->
+      <div class="segmented-control" role="group" aria-label="View Mode">
+        <button type="button" id="btn-view-client" class="segmented-btn active">Client</button>
+        <button type="button" id="btn-view-admin" class="segmented-btn">Admin</button>
+      </div>
+
+      <!-- Header Model Selector (Admin only) -->
+      <div class="model-selector-wrapper admin-only">
+        <label for="global-model-select" class="model-selector-label">Model Layer:</label>
+        <select id="global-model-select" class="form-control model-select-control">
+          <option value="">Standard (Base Models)</option>
+        </select>
+        <span id="active-model-badge" class="badge badge-primary">Active: Standard</span>
+      </div>
+
+      <span class="client-tag admin-only">Prepared for Saffron & Cedar Kitchens</span>
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+        🌙 Dark Mode
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-nav-wrapper">
+    <ul class="tabs-nav">
+      <li><button class="tab-btn active" data-tab="tab-overview">Overview</button></li>
+      <li><button class="tab-btn" data-tab="tab-daily">Daily Purchase Sheet</button></li>
+      <li><button class="tab-btn" data-tab="tab-weekly">Weekly Purchase Sheet</button></li>
+      <li><button class="tab-btn" data-tab="tab-risk">Waste Risk Check</button></li>
+      <li><button class="tab-btn" data-tab="tab-eod">End-of-Day Review</button></li>
+      <li><button class="tab-btn" data-tab="tab-log">Daily Waste Log</button></li>
+      <li class="admin-only"><button class="tab-btn" data-tab="tab-client">Client Setup</button></li>
+      <li><button class="tab-btn" data-tab="tab-insights">Insights</button></li>
+    </ul>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <div id="global-error" class="error-banner"></div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-pane active">
+      <!-- CLIENT OVERVIEW (Visible in Client Mode) -->
+      <div id="overview-client-section" class="client-only">
+        <div class="section-header-block">
+          <h1 class="page-title">Overview</h1>
+          <p class="page-desc">Planning estimates for <strong id="client-overview-name">—</strong>.</p>
+        </div>
+
+        <!-- (a) Three reliability cards with status chips -->
+        <!-- Chip thresholds: Demand >= 90% → Reliable, >= 80% → Fair, else → Guide only -->
+        <!-- Coverage: >= 88% → Reliable, >= 80% → Fair, else → Guide only -->
+        <!-- Waste warning: always Guide only -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">How reliable are these estimates?</h2>
+          <div class="reliability-cards-row" id="client-reliability-cards">
+            <!-- populated by renderClientOverview() -->
+          </div>
+          <div id="client-category-table-wrap" style="margin-top:1.5rem; display:none;">
+            <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.5rem;">By food category</h3>
+            <div class="table-responsive">
+              <table class="data-table" id="client-category-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th style="text-align:right;">Avg daily demand</th>
+                    <th style="text-align:right;">Typical error</th>
+                    <th style="text-align:right;">Accuracy</th>
+                    <th style="text-align:right;">Avg waste</th>
+                    <th style="text-align:right;">Typical waste error</th>
+                  </tr>
+                </thead>
+                <tbody id="client-category-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p id="client-reliability-measured-line" style="font-size:0.82rem; color:var(--text-muted); margin-top:1rem;">
+          </p>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.4rem;">
+            A smaller cushion means less leftover stock; on days you run short you can top up on the spot.
+          </p>
+        </div>
+
+        <!-- Running short? 28-day card (hidden if <7 days of records) -->
+        <div class="card" id="client-shortfall-28d-card" style="display:none; margin-bottom: 2rem;">
+          <h2 class="card-title">Running short?</h2>
+          <div style="display:flex; gap:2rem; flex-wrap:wrap; align-items:baseline;">
+            <div>
+              <div id="client-shortfall-28d-days" style="font-size:1.75rem; font-weight:800; color:var(--primary);">—
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">Days ran short (last 28 days)</div>
+            </div>
+            <div>
+              <div id="client-shortfall-28d-units" style="font-size:1.75rem; font-weight:800;">—</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">Total units short (last 28 days)</div>
+            </div>
+          </div>
+          <p id="client-shortfall-28d-line" style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.75rem;">
+          </p>
+        </div>
+
+        <!-- (b) Live Outlet Facts & Weekly Waste Chart -->
+        <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;">Live Outlet Facts</h2>
+        <div class="client-facts-grid" style="margin-bottom: 1.5rem;">
+          <div class="client-fact-card">
+            <div class="client-fact-label">Days of Data</div>
+            <div id="client-fact-days" class="client-fact-value">—</div>
+            <div class="client-fact-sub">Total distinct days</div>
+          </div>
+          <div class="client-fact-card">
+            <div class="client-fact-label">Total Records</div>
+            <div id="client-fact-records" class="client-fact-value">—</div>
+            <div class="client-fact-sub">Category-level records</div>
+          </div>
+          <div class="client-fact-card">
+            <div class="client-fact-label">Avg Waste Rate</div>
+            <div id="client-fact-wasterate" class="client-fact-value" style="color: var(--danger);">—</div>
+            <div class="client-fact-sub">% of purchased units</div>
+          </div>
+          <div class="client-fact-card">
+            <div class="client-fact-label">Share of Units Sold</div>
+            <div id="client-fact-sellthrough" class="client-fact-value" style="color: var(--success);">—</div>
+            <div class="client-fact-sub">Share of purchased units sold</div>
+          </div>
+          <div class="client-fact-card">
+            <div class="client-fact-label">Last 14d vs Prev 14d</div>
+            <div id="client-fact-14d-comp" class="client-fact-value" style="font-size: 1.15rem;">—</div>
+            <div class="client-fact-sub" id="client-fact-14d-sub">Recent trajectory</div>
+          </div>
+          <div class="client-fact-card">
+            <div class="client-fact-label">Top Waste Category</div>
+            <div id="client-fact-topcategory" class="client-fact-value" style="font-size: 1.2rem;">—</div>
+            <div class="client-fact-sub">Highest spoilage volume</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">Weekly Waste Rate Trend (% of Purchased)</h2>
+          <div class="chart-container" style="height: 280px;">
+            <canvas id="chart-client-weekly-waste"></canvas>
+          </div>
+        </div>
+
+        <!-- (c) Your waste over time (shown only with >= 8 weeks of records) -->
+        <div id="client-waste-over-time-card" class="card" style="margin-bottom: 2rem; display:none;">
+          <h2 class="card-title">Your waste over time</h2>
+          <div id="client-waste-over-time-content" style="font-size:1rem; color:var(--text-primary);"></div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.5rem;">Change in your waste rate since your
+            records began.</p>
+        </div>
+
+        <!-- (d) How estimates improve with each refresh -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">How estimates improve with each refresh</h2>
+          <div id="client-accuracy-trend-box">
+            <div class="chart-container" style="height: 220px;">
+              <canvas id="chart-client-accuracy-trend"></canvas>
+            </div>
+          </div>
+          <p id="client-accuracy-summary-text"
+            style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.5rem;"></p>
+        </div>
+
+        <!-- (e) Keeping estimates current -->
+        <div class="notice-box" style="border-color: var(--primary); font-size: 0.95rem; margin-bottom: 1.5rem;">
+          💡 <strong>Keeping estimates current:</strong> Estimates improve as you log daily records and the model is
+          refreshed.
+        </div>
+      </div>
+
+      <!-- ADMIN OVERVIEW (Visible in Admin Mode) -->
+      <div id="overview-admin-section" class="admin-only">
+        <!-- Monthly Model Refresh Available Banner -->
+        <div id="admin-update-banner" class="notice-box warning" style="display: none; margin-bottom: 1.5rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <strong>Monthly Refresh Available:</strong> <span id="admin-update-reason">Over 28 days elapsed and new
+                operational logs recorded.</span>
+            </div>
+            <button id="btn-admin-refresh-client" class="btn btn-secondary"
+              style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">
+              ⚡ Run Monthly Refresh Now
+            </button>
+          </div>
+        </div>
+
+        <div class="section-header-block">
+          <h1 class="page-title">Executive Performance Overview (Baseline 2025)</h1>
+          <p class="page-desc">Key operational metrics and demand forecasting performance evaluated on held-out records.
+          </p>
+          <div style="margin-bottom: 1rem;">
+            <span class="badge badge-primary" style="font-size:0.8rem; padding:0.3rem 0.6rem;">Standard models (2025
+              records)</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Records Analysed</div>
+            <div id="kpi-records" class="kpi-value">—</div>
+            <div class="kpi-subtext">2025 inventory records</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Demand Forecast Error</div>
+            <div id="kpi-demand-mae" class="kpi-value">—</div>
+            <div class="kpi-subtext">Holdout MAE (units)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Forecast Improvement</div>
+            <div id="kpi-demand-improvement" class="kpi-value">—</div>
+            <div class="kpi-subtext">vs overall historical average</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Service Level Coverage</div>
+            <div id="kpi-coverage" class="kpi-value">—</div>
+            <div class="kpi-subtext">Target: 90.0% protected</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">End-of-Day Accuracy</div>
+            <div id="kpi-eod-acc" class="kpi-value">—</div>
+            <div class="kpi-subtext">Shift waste classification</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h2 class="card-title">Demand Forecasting Accuracy vs Naive Baselines (Standard)</h2>
+            <div class="chart-container">
+              <canvas id="chart-demand-benchmark"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Historical Waste Severity Distribution (Standard)</h2>
+            <div class="chart-container">
+              <canvas id="chart-waste-level-dist"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Client Accuracy Table (When client selected) -->
+        <div id="admin-client-accuracy-card" class="card" style="margin-top: 2rem; display: none;">
+          <h2 class="card-title">Selected Client Accuracy (<span id="admin-client-card-name">—</span>)</h2>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Modeling Task</th>
+                  <th>Decision</th>
+                  <th>Standard Base Model</th>
+                  <th>Client-Tuned Layer</th>
+                  <th>Measured Impact</th>
+                </tr>
+              </thead>
+              <tbody id="client-overview-accuracy-tbody">
+                <tr>
+                  <td colspan="5" style="text-align:center;">Loading accuracy evaluation...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice-box" style="margin-top: 1rem;">
+            Measured on <strong id="client-measured-date">—</strong> (<span id="client-heldout-rows">—</span> held-out
+            rows).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY PURCHASE SHEET -->
+    <section id="tab-daily" class="tab-pane">
+      <h1 class="page-title">Daily Purchase Order Sheet</h1>
+      <p class="page-desc">Generate order quantities for all 6 food categories at a specific outlet.</p>
+
+      <div class="card">
+        <h2 class="card-title">Shift Order Configuration</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="daily-plan-date">Order Date</label>
+            <input type="date" id="daily-plan-date" class="form-control input-date-default">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="daily-plan-biz">Outlet Format</label>
+            <select id="daily-plan-biz" class="form-control select-business-type"></select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <label class="form-label" style="display:block; margin-bottom:0.5rem;">Active Promotions by Category:</label>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem;">
+            <label><input type="checkbox" id="promo-Bakery"> Bakery Promotion</label>
+            <label><input type="checkbox" id="promo-Dairy"> Dairy Promotion</label>
+            <label><input type="checkbox" id="promo-Fruits"> Fruits Promotion</label>
+            <label><input type="checkbox" id="promo-Meat"> Meat Promotion</label>
+            <label><input type="checkbox" id="promo-Prepared_Food"> Prepared Food</label>
+            <label><input type="checkbox" id="promo-Vegetables"> Vegetables Promotion</label>
+          </div>
+        </div>
+
+        <button id="btn-generate-daily-plan" class="btn">Calculate Purchase Sheet</button>
+      </div>
+
+      <div id="daily-plan-results" class="card" style="display: none;">
+        <div class="card-title">
+          <span>Suggested Purchase Quantities</span>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span id="daily-model-used-badge" class="badge badge-primary">Model: Standard</span>
+            <button id="btn-download-daily-csv" class="btn btn-secondary"
+              style="font-size:0.8rem; padding:0.4rem 0.8rem;">Download CSV</button>
+          </div>
+        </div>
+        <div id="daily-stale-alert" class="notice-box warning" style="display:none; margin-bottom:1rem;">
+          ⚠️ <strong>Notice:</strong> Target order date is over 14 days newer than latest client history record.
+          Predictions rely on base seasonality. Log recent days to keep tuned estimates current.
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Food Category</th>
+                <th>Promotion</th>
+                <th>Expected Demand</th>
+                <th>Safety Buffer</th>
+                <th>Suggested Order Size</th>
+                <th title="Extra cushion: added on top of expected demand so you rarely run out.">Extra cushion</th>
+                <th title="Likely leftover: estimated units that may go unsold and be wasted.">Likely leftover</th>
+              </tr>
+            </thead>
+            <tbody id="daily-plan-tbody"></tbody>
+            <tfoot>
+              <tr>
+                <td>Total Order Package</td>
+                <td>—</td>
+                <td id="daily-plan-total-forecast">—</td>
+                <td>—</td>
+                <td id="daily-plan-total-suggested">—</td>
+                <td id="daily-plan-total-cushion">—</td>
+                <td id="daily-plan-total-leftover">—</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="notice-box" style="margin-top:1rem;">
+          ℹ️ <strong>Guidance:</strong> Estimate: use as a guide, not an exact figure. Suggested quantities incorporate
+          an empirical safety buffer to guard against stockouts.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEEKLY PURCHASE SHEET (SHOPPING GRID) -->
+    <section id="tab-weekly" class="tab-pane">
+      <h1 class="page-title">Weekly Purchase Sheet & Shopping Grid</h1>
+      <p class="page-desc">Batch upload up to 500 planning records from an outlet manager's weekly spreadsheet.</p>
+
+      <div class="card">
+        <h2 class="card-title">Batch CSV Ingestion &amp; Outlet Selection</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-end; margin-bottom:1rem;">
+          <div class="form-group" style="flex:1; min-width:260px;">
+            <label class="form-label" for="batch-file-input">Select Weekly Plan CSV</label>
+            <input type="file" id="batch-file-input" class="form-control" accept=".csv">
+          </div>
+          <div class="form-group" style="min-width:200px;">
+            <label class="form-label" for="weekly-outlet-filter">Filter by Outlet Format</label>
+            <select id="weekly-outlet-filter" class="form-control">
+              <option value="ALL">All Outlets Combined</option>
+              <option value="Restaurant">Restaurant</option>
+              <option value="Cafeteria">Cafeteria</option>
+              <option value="Cloud Kitchen">Cloud Kitchen</option>
+              <option value="Supermarket">Supermarket</option>
+            </select>
+          </div>
+          <button id="btn-use-sample-plan" class="btn btn-secondary" style="height:38px;">Use Sample Plan</button>
+        </div>
+        <div style="margin-top: 0.75rem;">
+          <a href="/samples/upcoming_week_plan.csv" download class="btn btn-secondary"
+            style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; padding:0.4rem 0.85rem;">
+            📥 Get test file
+          </a>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.35rem;">Download this file, then choose it
+            in the upload box above.</div>
+        </div>
+      </div>
+
+      <!-- Batch Upload Errors Alert -->
+      <div id="weekly-batch-errors" class="alert alert-danger" style="display:none; margin-bottom:1.5rem;"></div>
+
+      <!-- Weekly KPI Summary Cards -->
+      <div id="weekly-kpi-summary" class="kpi-grid" style="display:none; margin-bottom:1.5rem;">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Planned Order</div>
+          <div id="kpi-weekly-planned-units" class="kpi-value">—</div>
+          <div class="kpi-subtext">Total units across period</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Forecast Demand</div>
+          <div id="kpi-weekly-forecast-demand" class="kpi-value">—</div>
+          <div class="kpi-subtext">Expected customer demand</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Safety Buffer</div>
+          <div id="kpi-weekly-buffer-units" class="kpi-value">—</div>
+          <div class="kpi-subtext">Stockout protection units</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estimated Waste Units</div>
+          <div id="kpi-weekly-estimated-waste" class="kpi-value">—</div>
+          <div class="kpi-subtext">Model-estimated spoilage</div>
+        </div>
+      </div>
+
+      <!-- View Switch & Global Downloads -->
+      <div id="weekly-view-controls" class="card" style="display:none; padding:1rem 1.25rem; margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <span style="font-weight:600; font-size:0.9rem; color:var(--text-secondary);">View Mode:</span>
+            <div class="view-switch-group"
+              style="display:inline-flex; border-radius:6px; overflow:hidden; border:1px solid var(--border-color);">
+              <button id="btn-view-summary-grid" class="btn btn-secondary btn-view-toggle active"
+                style="border-radius:0; border:none; padding:0.45rem 1rem; font-size:0.85rem;">Summary grid</button>
+              <button id="btn-view-detailed-records" class="btn btn-secondary btn-view-toggle"
+                style="border-radius:0; border:none; padding:0.45rem 1rem; font-size:0.85rem;">Detailed records</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <span id="weekly-model-used-badge" class="badge badge-primary">Model: Standard</span>
+            <button id="btn-download-grid-csv" class="btn btn-secondary"
+              style="font-size:0.8rem; padding:0.4rem 0.8rem;">📥 Download summary grid (CSV)</button>
+            <button id="btn-download-flat-csv" class="btn btn-secondary"
+              style="font-size:0.8rem; padding:0.4rem 0.8rem;">📥 Download detailed records (CSV)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Shopping Grid Matrix Card (Summary Grid View) -->
+      <div id="weekly-grid-card" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Weekly Shopping Grid (Food Categories × Dates)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table shopping-grid-table" id="shopping-grid-table">
+            <thead id="shopping-grid-thead"></thead>
+            <tbody id="shopping-grid-tbody"></tbody>
+            <tfoot id="shopping-grid-tfoot"></tfoot>
+          </table>
+        </div>
+        <div class="notice-box" style="margin-top:1rem;">
+          ℹ️ <strong>Guidance:</strong> Estimate: use as a guide, not an exact figure. Grid cells display suggested
+          suggested order quantities.
+        </div>
+      </div>
+
+      <!-- Detailed Records View (Organized by Date) -->
+      <div id="weekly-detailed-card" class="card" style="display:none;">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h2 class="card-title" style="margin-bottom:0.25rem;">Detailed Records by Date</h2>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin:0;">Daily order breakdowns with outlet
+              format, demand forecasts, safety buffers, and estimated waste.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="btn-expand-all-dates" class="btn btn-secondary"
+              style="font-size:0.75rem; padding:0.3rem 0.65rem;">Expand all</button>
+            <button id="btn-collapse-all-dates" class="btn btn-secondary"
+              style="font-size:0.75rem; padding:0.3rem 0.65rem;">Collapse all</button>
+          </div>
+        </div>
+        <div id="weekly-detailed-date-sections">
+          <!-- Populated dynamically per date -->
+        </div>
+        <div id="weekly-detailed-grand-total" class="notice-box" style="margin-top:1.5rem; font-weight:600;">
+          <!-- Grand total summary -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WASTE RISK CHECK -->
+    <section id="tab-risk" class="tab-pane">
+      <h1 class="page-title">Pre-Purchase Waste Risk Screening</h1>
+      <p class="page-desc">Evaluate the risk tier and expected spoilage of a planned purchase order before commitment.
+      </p>
+
+      <div class="card" style="max-width: 800px;">
+        <h2 class="card-title">Planned Order Details</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="risk-date">Purchase Date</label>
+            <input type="date" id="risk-date" class="form-control input-date-default">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="risk-biz">Outlet Format</label>
+            <select id="risk-biz" class="form-control select-business-type"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="risk-cat">Food Category</label>
+            <select id="risk-cat" class="form-control select-food-category"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="risk-qty">Planned Purchase Units</label>
+            <input type="number" id="risk-qty" class="form-control" min="1" value="120">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="risk-shelflife">Expected Shelf Life (Days - Optional)</label>
+            <input type="number" id="risk-shelflife" class="form-control" step="0.5" placeholder="Default for category">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="risk-promo">Promotion Active?</label>
+            <select id="risk-promo" class="form-control">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-check-risk" class="btn">Screen Purchase Risk</button>
+
+        <div id="risk-result-card"
+          style="display: none; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+              <span class="form-label" style="display:block;">Assessed Risk Tier:</span>
+              <span id="risk-level-badge" class="badge" style="font-size: 1rem; padding: 0.35rem 0.8rem;">—</span>
+              <span id="risk-model-badge" class="badge badge-primary"
+                style="margin-left:0.5rem; font-size:0.75rem;">Model: Standard</span>
+            </div>
+            <div style="text-align: right;">
+              <span class="form-label" style="display:block;">Expected Waste Units:</span>
+              <span id="risk-expected-units" style="font-size: 1.4rem; font-weight: 700; color: var(--danger);">—</span>
+            </div>
+          </div>
+
+          <div class="prob-bar-container">
+            <div class="prob-row">
+              <span class="prob-label">Low:</span>
+              <div class="prob-track">
+                <div id="risk-prob-bar-low" class="prob-fill low" style="width: 0%;"></div>
+              </div>
+              <span id="risk-prob-val-low" class="prob-value">0%</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-label">Medium:</span>
+              <div class="prob-track">
+                <div id="risk-prob-bar-medium" class="prob-fill medium" style="width: 0%;"></div>
+              </div>
+              <span id="risk-prob-val-medium" class="prob-value">0%</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-label">High:</span>
+              <div class="prob-track">
+                <div id="risk-prob-bar-high" class="prob-fill high" style="width: 0%;"></div>
+              </div>
+              <span id="risk-prob-val-high" class="prob-value">0%</span>
+            </div>
+          </div>
+
+          <div id="risk-stale-alert" class="notice-box warning" style="display:none; margin-top:1rem;">
+            ⚠️ Target purchase date is over 14 days newer than latest client history record. Log recent days to keep
+            tuned estimates current.
+          </div>
+
+          <div class="notice-box" style="margin-top:1rem;">
+            ℹ️ <strong>Guidance:</strong> Estimate: use as a guide, not an exact figure. <span
+              id="risk-reliability-note"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: END-OF-DAY REVIEW -->
+    <section id="tab-eod" class="tab-pane">
+      <h1 class="page-title">End-of-Day Shift Waste Review</h1>
+      <p class="page-desc">Analyze operational shift performance and diagnose realized waste volume.</p>
+
+      <div class="card" style="max-width: 800px;">
+        <h2 class="card-title">Completed Shift Records</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="eod-biz">Outlet Format</label>
+            <select id="eod-biz" class="form-control select-business-type"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-cat">Food Category</label>
+            <select id="eod-cat" class="form-control select-food-category"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-purchase-qty">Purchase / Stocked Units</label>
+            <input type="number" id="eod-purchase-qty" class="form-control" min="0" value="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-sold-qty">Units Sold</label>
+            <input type="number" id="eod-sold-qty" class="form-control" min="0" value="82">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-rem-qty">Remaining Stock (Read-Only Auto)</label>
+            <input type="number" id="eod-rem-qty" class="form-control" readonly
+              style="background-color:var(--bg-subtle); cursor:not-allowed;" value="18">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-shelflife">Shelf Life Days (Optional)</label>
+            <input type="number" id="eod-shelflife" class="form-control" step="0.5" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-temp">Storage Temp (°C - Optional)</label>
+            <input type="number" id="eod-temp" class="form-control" step="0.5" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-demand">Realized Daily Demand (Optional)</label>
+            <input type="number" id="eod-demand" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-promo">Promotion Active?</label>
+            <select id="eod-promo" class="form-control">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eod-weather">Observed Weather (Optional)</label>
+            <select id="eod-weather" class="form-control select-weather"></select>
+          </div>
+        </div>
+
+        <div id="eod-validation-error" class="notice-box warning" style="display:none; margin-bottom:1rem;">
+          ⚠️ Units Sold cannot exceed Purchase / Stocked Units.
+        </div>
+
+        <button id="btn-submit-review" class="btn">Run End-of-Day Review</button>
+
+        <div id="eod-result-card"
+          style="display: none; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+            <div>
+              <span class="form-label">Waste Severity:</span>
+              <span id="eod-level-badge" class="badge" style="font-size: 0.95rem; padding: 0.35rem 0.75rem;">—</span>
+              <span id="eod-model-badge" class="badge badge-primary"
+                style="display:block; margin-top:0.35rem; font-size:0.75rem; width:fit-content;">Model: Standard</span>
+            </div>
+            <div>
+              <span class="form-label">Sell-Through Rate:</span>
+              <span id="eod-sell-through" style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">—</span>
+            </div>
+            <div>
+              <span class="form-label">Remaining Units:</span>
+              <span id="eod-remaining-stock" style="font-size: 1.25rem; font-weight: 700;">—</span>
+            </div>
+            <div>
+              <span class="form-label">Estimated Waste Loss:</span>
+              <span id="eod-estimated-units"
+                style="font-size: 1.25rem; font-weight: 700; color: var(--danger);">—</span>
+            </div>
+          </div>
+
+          <div class="prob-bar-container">
+            <div class="prob-row">
+              <span class="prob-label">Low:</span>
+              <div class="prob-track">
+                <div id="eod-prob-bar-low" class="prob-fill low" style="width: 0%;"></div>
+              </div>
+              <span id="eod-prob-val-low" class="prob-value">0%</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-label">Medium:</span>
+              <div class="prob-track">
+                <div id="eod-prob-bar-medium" class="prob-fill medium" style="width: 0%;"></div>
+              </div>
+              <span id="eod-prob-val-medium" class="prob-value">0%</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-label">High:</span>
+              <div class="prob-track">
+                <div id="eod-prob-bar-high" class="prob-fill high" style="width: 0%;"></div>
+              </div>
+              <span id="eod-prob-val-high" class="prob-value">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: DAILY WASTE LOG (ONE FORM FOR ALL CATEGORIES) -->
+    <section id="tab-log" class="tab-pane">
+      <h1 class="page-title">Daily Shift Waste Log</h1>
+      <p class="page-desc">Record realized waste figures at shift close. One combined form records all categories for
+        the day.</p>
+
+      <!-- Standard notice when Standard is active -->
+      <div id="log-standard-notice" class="notice-box warning admin-only" style="margin-bottom: 1.5rem; display: none;">
+        ℹ️ <strong>Standard models are currently active.</strong> Logs are not linked to a client. They will be saved to
+        the unassigned audit bucket (not used for tuning). <a href="#tab-client" class="tab-link-btn"
+          style="color:var(--primary); font-weight:600;">Go to Client Setup</a> to onboard your outlet.
+      </div>
+
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title">Daily Shift Entry Sheet</h2>
+
+        <!-- Common Top Fields (Once At Top) -->
+        <div class="form-grid" style="margin-bottom: 1.25rem;">
+          <div class="form-group">
+            <label class="form-label" for="sheet-log-date">Log Date</label>
+            <input type="date" id="sheet-log-date" class="form-control input-date-default" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sheet-log-client">Outlet / Client</label>
+            <input type="text" id="sheet-log-client" class="form-control"
+              placeholder="e.g. Saffron &amp; Cedar Kitchens" value="Saffron &amp; Cedar Kitchens">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sheet-log-biz">Outlet Format</label>
+            <select id="sheet-log-biz" class="form-control select-business-type" required></select>
+          </div>
+        </div>
+
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.85rem; color:var(--text-secondary);">Fill in completed shift figures for active food
+            categories:</span>
+          <button type="button" id="btn-copy-yesterday-purchases" class="btn btn-secondary"
+            style="font-size:0.82rem; padding:0.35rem 0.75rem;">
+            📋 Copy yesterday's purchased units
+          </button>
+        </div>
+
+        <!-- 6 Food Categories Table -->
+        <div class="table-responsive" style="margin-bottom: 1rem;">
+          <table class="daily-sheet-table" id="daily-sheet-table">
+            <thead>
+              <tr>
+                <th style="min-width: 130px;">Food Category</th>
+                <th style="min-width: 100px;">Purchased</th>
+                <th style="min-width: 100px;">Sold</th>
+                <th style="min-width: 100px;">Remaining (Auto)</th>
+                <th style="min-width: 100px;">Wasted</th>
+                <th style="min-width: 95px;"
+                  title="Demand you could not serve from your planned order, lost or bought on the spot">Units short
+                </th>
+                <th style="min-width: 140px;">Waste Reason</th>
+                <th style="min-width: 80px;">Promo</th>
+                <th style="min-width: 90px;">Demand (Opt)</th>
+                <th style="min-width: 90px;">Shelf Life (Opt)</th>
+              </tr>
+            </thead>
+            <tbody id="daily-sheet-tbody">
+              <!-- Populated dynamically via JS with 6 categories -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">
+          <strong>Units short (optional):</strong> Demand you could not serve from your planned order, lost or bought on
+          the spot. If Units short &gt; 0, Sold must equal Purchased.
+        </div>
+
+        <!-- Running Daily Totals Summary Bar -->
+        <div class="daily-sheet-summary-bar">
+          <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+            <div class="summary-metric">
+              <span class="summary-metric-label">Total Purchased</span>
+              <span id="summary-total-purchased" class="summary-metric-value">0</span>
+            </div>
+            <div class="summary-metric">
+              <span class="summary-metric-label">Total Sold</span>
+              <span id="summary-total-sold" class="summary-metric-value">0</span>
+            </div>
+            <div class="summary-metric">
+              <span class="summary-metric-label">Total Wasted</span>
+              <span id="summary-total-wasted" class="summary-metric-value" style="color: var(--danger);">0</span>
+            </div>
+            <div class="summary-metric">
+              <span class="summary-metric-label">Daily Waste Rate</span>
+              <span id="summary-waste-rate" class="summary-metric-value" style="color: var(--warning);">0.0%</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-save-daily-sheet" class="btn" style="min-width: 160px;">
+            💾 Save day
+          </button>
+        </div>
+
+        <div id="sheet-validation-error" class="notice-box warning" style="display:none; margin-top:1rem;"></div>
+        <div id="sheet-validation-success" class="notice-box"
+          style="display:none; margin-top:1rem; border-color:var(--success); color:var(--success);"></div>
+      </div>
+
+      <!-- Last 14 Days Shortfall & Cushion Adjustments -->
+      <div class="card" id="log-shortfall-card" style="display:none; margin-bottom: 2rem;">
+        <h2 class="card-title">Last 14 days</h2>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+          When a food category runs short too often (or wastes more than usual with very few run-outs), the cushion is
+          nudged automatically by a simple rule (not a model).
+        </p>
+        <div class="table-responsive" style="margin-bottom:1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Food Category</th>
+                <th style="text-align:right;">Days logged</th>
+                <th style="text-align:right;">Days ran short</th>
+                <th style="text-align:right;">Units short</th>
+                <th style="text-align:right;">Waste rate</th>
+                <th style="text-align:right;">Current cushion</th>
+              </tr>
+            </thead>
+            <tbody id="log-shortfall-tbody"></tbody>
+          </table>
+        </div>
+        <div id="log-cushion-history-wrap" style="display:none;">
+          <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.5rem;">Recent cushion adjustments</h3>
+          <ul id="log-cushion-history-list"
+            style="font-size:0.85rem; color:var(--text-secondary); padding-left:1.2rem;"></ul>
+        </div>
+      </div>
+
+      <!-- Recent Days Grouped Table -->
+      <div class="card">
+        <div class="card-title">
+          <span>Recent Operational Logged Days (<span id="recent-logs-days-count">0</span> days, <span
+              id="recent-logs-total-records">0</span> records)</span>
+          <button id="btn-refresh-logs" class="btn btn-secondary" style="font-size:0.8rem; padding:0.4rem 0.8rem;">🔄
+            Refresh Logs</button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="recent-days-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Outlet / Client</th>
+                <th>Outlet Format</th>
+                <th>Purchased</th>
+                <th>Sold</th>
+                <th>Wasted</th>
+                <th>Waste Rate</th>
+                <th>Saved At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-days-tbody">
+              <tr>
+                <td colspan="9" style="text-align:center; color:var(--text-muted);">No operational days recorded yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: CLIENT SETUP & ADAPTATION -->
+    <section id="tab-client" class="tab-pane admin-only">
+      <h1 class="page-title">Client Onboarding & Model Fine-Tuning</h1>
+      <p class="page-desc">Adapt standard base models to a specific client's ~8-week operating history. Evaluates
+        Standard vs Tuned performance strictly on held-out weeks.</p>
+
+      <!-- Empty State Banner (Shown When No Client Exists) -->
+      <div id="client-empty-banner" class="empty-state-box" style="display: none; margin-bottom: 2rem;">
+        <div class="empty-state-icon">📂</div>
+        <div class="empty-state-title">No client data uploaded yet</div>
+        <p class="empty-state-desc">
+          All results use the Standard models. Upload about 8 weeks of your records to tune them to your outlet.
+        </p>
+      </div>
+
+      <!-- Step 1: Upload & Fine-Tune Card -->
+      <div class="card" style="margin-bottom:2rem;">
+        <h2 class="card-title">
+          <span class="step-badge">Step 1</span> Choose &amp; Upload Operating Records (~8 Weeks)
+        </h2>
+        <div class="form-grid" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label" for="client-name-input">Client Display Name</label>
+            <input type="text" id="client-name-input" class="form-control"
+              placeholder="e.g. Saffron &amp; Cedar Kitchens" value="Saffron &amp; Cedar Kitchens">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="client-format-select">Primary Outlet Format</label>
+            <select id="client-format-select" class="form-control select-business-type"></select>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label" for="client-file-input">Historical CSV File</label>
+            <input type="file" id="client-file-input" class="form-control" accept=".csv">
+            <div style="margin-top: 0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <a href="/samples/saffron_cedar_kitchens_52weeks.csv" download class="btn btn-secondary"
+                style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; padding:0.4rem 0.85rem;">
+                📥 Get 52-week test file
+              </a>
+              <a href="/samples/saffron_cedar_kitchens_8weeks.csv" download class="btn btn-secondary"
+                style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; padding:0.4rem 0.85rem;">
+                📥 Get 8-week test file
+              </a>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.35rem;">Download either file, then
+              choose it in the upload box above.</div>
+            <div style="margin-top:0.5rem; font-size:0.8rem; color:var(--text-muted);">
+              Required columns: <code>Date, Food_Category, Purchase_Quantity, Units_Sold, Waste_Quantity</code> (minimum
+              28 days, 56 recommended).
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-run-client-onboard" class="btn">Fine-tune to my data</button>
+      </div>
+
+      <div id="client-onboard-loading" style="display:none; margin-bottom: 1.5rem;"></div>
+
+      <!-- Step 2, 3 & 4: Validation and Comparison Card -->
+      <div id="client-results-wrapper" style="display:none;">
+        <div class="card" style="margin-bottom:2rem;">
+          <h2 class="card-title">
+            <span class="step-badge">Step 2 &amp; 3</span> Data Validation Checks &amp; Tuning Decisions
+          </h2>
+          <div id="client-checks-summary"
+            style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+            <!-- Populated via JS -->
+          </div>
+
+          <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Model Selection Decisions (Time-Ordered CV within
+            Training Period)</h3>
+          <div id="client-decisions-summary" class="table-responsive">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Step 4: Held-out Evaluation Table Card -->
+        <div class="card" style="margin-bottom:2rem;">
+          <h2 class="card-title">
+            <span class="step-badge">Step 4</span> Measured Standard vs Tuned Performance on Held-Out Weeks
+          </h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
+            Evaluated out-of-sample on identical held-out test days (<span id="held-out-days-count">—</span> days, <span
+              id="held-out-rows-count">—</span> rows).
+          </p>
+          <div class="table-responsive">
+            <table class="data-table" id="client-comparison-table">
+              <thead>
+                <tr>
+                  <th>Modeling Task</th>
+                  <th>Decision</th>
+                  <th>Standard Base Model</th>
+                  <th>Client-Tuned Layer</th>
+                  <th>Measured Impact</th>
+                </tr>
+              </thead>
+              <tbody id="client-comparison-tbody"></tbody>
+            </table>
+          </div>
+          <div id="client-plain-sentence-card" class="notice-box"
+            style="margin-top:1rem; border-color:var(--success); font-size:0.95rem;">
+            <!-- Plain sentence populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Clients Management Card -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-title">
+          <span>Configured Clients &amp; Model Adapters</span>
+          <button id="btn-refresh-clients-list" class="btn btn-secondary"
+            style="font-size:0.8rem; padding:0.4rem 0.8rem;">🔄 Refresh Client List</button>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">
+          A lower service level means a smaller cushion and less leftover stock, but more days you may run short and top
+          up on the spot.
+        </p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Client Name</th>
+                <th>Outlet Format</th>
+                <th>Operating Period</th>
+                <th>Total Records</th>
+                <th>Adapted Layers</th>
+                <th>Service Level</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-clients-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--text-muted);">No configured clients yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- What more history does (Learning Curve) -->
+      <div class="card" id="learning-curve-card" style="display:none;">
+        <h2 class="card-title">What more history does</h2>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Dry-run evaluation across k most recent weeks before the fixed held-out window (80% service level).
+        </p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Weeks (k)</th>
+                <th style="text-align:right;">Train rows</th>
+                <th style="text-align:right;">Buffer</th>
+                <th style="text-align:right;">Demand accuracy</th>
+                <th style="text-align:right;">Typical error</th>
+                <th style="text-align:right;">Naive error</th>
+                <th style="text-align:right;">Coverage</th>
+                <th style="text-align:right;">Extra units</th>
+                <th style="text-align:right;">Warning acc</th>
+                <th style="text-align:right;">Most-common acc</th>
+              </tr>
+            </thead>
+            <tbody id="learning-curve-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: INSIGHTS -->
+    <section id="tab-insights" class="tab-pane">
+      <!-- CLIENT INSIGHTS (Client Mode) -->
+      <div id="insights-client-section" class="client-only">
+        <div class="section-header-block">
+          <h1 class="page-title">Outlet Waste Rates &amp; Demand Patterns</h1>
+          <p class="page-desc">Computed strictly from <strong id="insights-client-name">—</strong> operational inventory
+            records and logged shifts.</p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h2 class="card-title">Waste Rate by Outlet Format</h2>
+            <div class="chart-container">
+              <canvas id="chart-client-format-waste"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Waste Rate by Food Category</h2>
+            <div class="chart-container">
+              <canvas id="chart-client-category-waste"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Average Demand by Day of Week</h2>
+            <div class="chart-container">
+              <canvas id="chart-client-weekday-demand"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Weekly Waste Rate Trajectory (% of Purchased)</h2>
+            <div class="chart-container">
+              <canvas id="chart-client-weekly-trend"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN INSIGHTS (Admin Mode) -->
+      <div id="insights-admin-section" class="admin-only">
+        <div class="section-header-block">
+          <h1 class="page-title">Operational Trends &amp; Exploratory Insights (2025 Baseline)</h1>
+          <p class="page-desc">Aggregated patterns observed across outlet formats, product categories, and temporal
+            cycles.</p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h2 class="card-title">Average Waste Rate by Outlet Format</h2>
+            <div class="chart-container">
+              <canvas id="chart-waste-by-outlet"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Average Waste Rate by Food Category</h2>
+            <div class="chart-container">
+              <canvas id="chart-waste-by-category"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Weekly Demand vs Waste Patterns</h2>
+            <div class="chart-container">
+              <canvas id="chart-weekday-trends"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Monthly Demand &amp; Spoilage Trend</h2>
+            <div class="chart-container">
+              <canvas id="chart-monthly-trends"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Duplicate Record Conflict Confirmation Modal -->
+  <div id="conflict-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Confirm Record Replacement</h2>
+        <button id="btn-close-conflict" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="conflict-modal-message" style="margin-bottom: 1rem; font-size: 0.95rem;">
+          A record for this date already exists for one or more categories. Replace them?
+        </p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Replacing will overwrite previously logged values for these categories on this date.
+        </p>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="btn-cancel-conflict" class="btn btn-secondary">Cancel</button>
+        <button id="btn-confirm-conflict" class="btn" style="background-color: var(--danger);">Replace Existing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Footer with "About FoodWasteWatch" Modal Trigger -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <span>FoodWasteWatch — Perishable Demand &amp; Waste Planning Platform &bull; Prepared for Saffron &amp; Cedar
+        Kitchens</span>
+      <button id="btn-open-about" class="footer-about-btn">ℹ️ About FoodWasteWatch</button>
+    </div>
+  </footer>
+
+  <!-- About FoodWasteWatch Modal -->
+  <div id="about-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">About FoodWasteWatch</h2>
+        <button id="btn-close-about" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Client View About Content -->
+        <div class="client-only" id="about-client-body">
+          <div style="font-size: 1rem; margin-bottom: 0.5rem;">
+            Estimates last refreshed <span id="about-client-refreshed-date">—</span>
+          </div>
+        </div>
+
+        <!-- Admin View About Content -->
+        <div class="admin-only" id="about-admin-body">
+          <div class="about-meta-grid">
+            <div>
+              <strong>Client:</strong> Saffron &amp; Cedar Kitchens
+            </div>
+            <div>
+              <strong>Data Period:</strong> 2025 inventory records (8,000 daily records)
+            </div>
+            <div>
+              <strong>Last Trained:</strong> <span id="about-last-trained">—</span>
+            </div>
+            <div>
+              <strong>Serving Architecture:</strong> Fast Machine Learning Inference
+            </div>
+          </div>
+
+          <h3 style="font-size: 1rem; margin-top: 1.25rem; margin-bottom: 0.75rem;">Verified Headline Performance
+            Numbers
+          </h3>
+          <div class="about-headline-grid">
+            <div class="about-stat-card">
+              <div class="about-stat-label">Demand Forecast MAE</div>
+              <div id="about-demand-mae" class="about-stat-val">—</div>
+              <div class="about-stat-sub">Holdout out-of-sample error</div>
+            </div>
+            <div class="about-stat-card">
+              <div class="about-stat-label">Demand Forecast R²</div>
+              <div id="about-demand-r2" class="about-stat-val">—</div>
+              <div class="about-stat-sub">Variance explained</div>
+            </div>
+            <div class="about-stat-card">
+              <div class="about-stat-label">Pre-Purchase Risk Macro F1</div>
+              <div id="about-risk-f1" class="about-stat-val">—</div>
+              <div class="about-stat-sub">Directional early warning</div>
+            </div>
+            <div class="about-stat-card">
+              <div class="about-stat-label">End-of-Day Review F1</div>
+              <div id="about-eod-f1" class="about-stat-val">—</div>
+              <div class="about-stat-sub">Operational waste triage</div>
+            </div>
+          </div>
+
+          <div class="notice-box" style="margin-top: 1.25rem;">
+            <strong>Operational Limitations:</strong> All predictive models are calibrated on historical records.
+            Pre-purchase indicators provide directional early warnings, and purchase planning suggestions illustrate
+            calibrated buffers to support inventory decisions.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <em class="modal-footer-quote">Forecasts support, not replace, the ordering decision.</em>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

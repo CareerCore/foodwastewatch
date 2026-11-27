@@ -1,0 +1,169 @@
+date,business_type,food_category,promotion
+2026-11-23,Restaurant,Bakery,No
+2026-11-23,Restaurant,Dairy,Yes
+2026-11-23,Restaurant,Fruits,No
+2026-11-23,Restaurant,Meat,No
+2026-11-23,Restaurant,Prepared Food,No
+2026-11-23,Restaurant,Vegetables,No
+2026-11-23,Cafeteria,Bakery,No
+2026-11-23,Cafeteria,Dairy,Yes
+2026-11-23,Cafeteria,Fruits,No
+2026-11-23,Cafeteria,Meat,Yes
+2026-11-23,Cafeteria,Prepared Food,No
+2026-11-23,Cafeteria,Vegetables,No
+2026-11-23,Cloud Kitchen,Bakery,Yes
+2026-11-23,Cloud Kitchen,Dairy,Yes
+2026-11-23,Cloud Kitchen,Fruits,No
+2026-11-23,Cloud Kitchen,Meat,No
+2026-11-23,Cloud Kitchen,Prepared Food,No
+2026-11-23,Cloud Kitchen,Vegetables,No
+2026-11-23,Supermarket,Bakery,No
+2026-11-23,Supermarket,Dairy,Yes
+2026-11-23,Supermarket,Fruits,No
+2026-11-23,Supermarket,Meat,No
+2026-11-23,Supermarket,Prepared Food,No
+2026-11-23,Supermarket,Vegetables,Yes
+2026-11-24,Restaurant,Bakery,No
+2026-11-24,Restaurant,Dairy,No
+2026-11-24,Restaurant,Fruits,Yes
+2026-11-24,Restaurant,Meat,Yes
+2026-11-24,Restaurant,Prepared Food,No
+2026-11-24,Restaurant,Vegetables,No
+2026-11-24,Cafeteria,Bakery,No
+2026-11-24,Cafeteria,Dairy,No
+2026-11-24,Cafeteria,Fruits,No
+2026-11-24,Cafeteria,Meat,No
+2026-11-24,Cafeteria,Prepared Food,No
+2026-11-24,Cafeteria,Vegetables,No
+2026-11-24,Cloud Kitchen,Bakery,No
+2026-11-24,Cloud Kitchen,Dairy,No
+2026-11-24,Cloud Kitchen,Fruits,No
+2026-11-24,Cloud Kitchen,Meat,No
+2026-11-24,Cloud Kitchen,Prepared Food,No
+2026-11-24,Cloud Kitchen,Vegetables,Yes
+2026-11-24,Supermarket,Bakery,No
+2026-11-24,Supermarket,Dairy,No
+2026-11-24,Supermarket,Fruits,Yes
+2026-11-24,Supermarket,Meat,No
+2026-11-24,Supermarket,Prepared Food,Yes
+2026-11-24,Supermarket,Vegetables,No
+2026-11-25,Restaurant,Bakery,No
+2026-11-25,Restaurant,Dairy,No
+2026-11-25,Restaurant,Fruits,No
+2026-11-25,Restaurant,Meat,No
+2026-11-25,Restaurant,Prepared Food,No
+2026-11-25,Restaurant,Vegetables,No
+2026-11-25,Cafeteria,Bakery,No
+2026-11-25,Cafeteria,Dairy,No
+2026-11-25,Cafeteria,Fruits,Yes
+2026-11-25,Cafeteria,Meat,No
+2026-11-25,Cafeteria,Prepared Food,Yes
+2026-11-25,Cafeteria,Vegetables,No
+2026-11-25,Cloud Kitchen,Bakery,No
+2026-11-25,Cloud Kitchen,Dairy,No
+2026-11-25,Cloud Kitchen,Fruits,No
+2026-11-25,Cloud Kitchen,Meat,No
+2026-11-25,Cloud Kitchen,Prepared Food,No
+2026-11-25,Cloud Kitchen,Vegetables,No
+2026-11-25,Supermarket,Bakery,No
+2026-11-25,Supermarket,Dairy,Yes
+2026-11-25,Supermarket,Fruits,No
+2026-11-25,Supermarket,Meat,No
+2026-11-25,Supermarket,Prepared Food,No
+2026-11-25,Supermarket,Vegetables,No
+2026-11-26,Restaurant,Bakery,No
+2026-11-26,Restaurant,Dairy,No
+2026-11-26,Restaurant,Fruits,No
+2026-11-26,Restaurant,Meat,No
+2026-11-26,Restaurant,Prepared Food,No
+2026-11-26,Restaurant,Vegetables,No
+2026-11-26,Cafeteria,Bakery,No
+2026-11-26,Cafeteria,Dairy,No
+2026-11-26,Cafeteria,Fruits,No
+2026-11-26,Cafeteria,Meat,No
+2026-11-26,Cafeteria,Prepared Food,No
+2026-11-26,Cafeteria,Vegetables,No
+2026-11-26,Cloud Kitchen,Bakery,No
+2026-11-26,Cloud Kitchen,Dairy,No
+2026-11-26,Cloud Kitchen,Fruits,No
+2026-11-26,Cloud Kitchen,Meat,No
+2026-11-26,Cloud Kitchen,Prepared Food,Yes
+2026-11-26,Cloud Kitchen,Vegetables,Yes
+2026-11-26,Supermarket,Bakery,Yes
+2026-11-26,Supermarket,Dairy,No
+2026-11-26,Supermarket,Fruits,No
+2026-11-26,Supermarket,Meat,No
+2026-11-26,Supermarket,Prepared Food,Yes
+2026-11-26,Supermarket,Vegetables,No
+2026-11-27,Restaurant,Bakery,No
+2026-11-27,Restaurant,Dairy,No
+2026-11-27,Restaurant,Fruits,No
+2026-11-27,Restaurant,Meat,No
+2026-11-27,Restaurant,Prepared Food,Yes
+2026-11-27,Restaurant,Vegetables,No
+2026-11-27,Cafeteria,Bakery,No
+2026-11-27,Cafeteria,Dairy,No
+2026-11-27,Cafeteria,Fruits,No
+2026-11-27,Cafeteria,Meat,No
+2026-11-27,Cafeteria,Prepared Food,Yes
+2026-11-27,Cafeteria,Vegetables,No
+2026-11-27,Cloud Kitchen,Bakery,No
+2026-11-27,Cloud Kitchen,Dairy,No
+2026-11-27,Cloud Kitchen,Fruits,No
+2026-11-27,Cloud Kitchen,Meat,No
+2026-11-27,Cloud Kitchen,Prepared Food,No
+2026-11-27,Cloud Kitchen,Vegetables,Yes
+2026-11-27,Supermarket,Bakery,No
+2026-11-27,Supermarket,Dairy,No
+2026-11-27,Supermarket,Fruits,No
+2026-11-27,Supermarket,Meat,No
+2026-11-27,Supermarket,Prepared Food,No
+2026-11-27,Supermarket,Vegetables,Yes
+2026-11-28,Restaurant,Bakery,No
+2026-11-28,Restaurant,Dairy,No
+2026-11-28,Restaurant,Fruits,No
+2026-11-28,Restaurant,Meat,No
+2026-11-28,Restaurant,Prepared Food,Yes
+2026-11-28,Restaurant,Vegetables,No
+2026-11-28,Cafeteria,Bakery,Yes
+2026-11-28,Cafeteria,Dairy,No
+2026-11-28,Cafeteria,Fruits,No
+2026-11-28,Cafeteria,Meat,No
+2026-11-28,Cafeteria,Prepared Food,No
+2026-11-28,Cafeteria,Vegetables,Yes
+2026-11-28,Cloud Kitchen,Bakery,No
+2026-11-28,Cloud Kitchen,Dairy,No
+2026-11-28,Cloud Kitchen,Fruits,Yes
+2026-11-28,Cloud Kitchen,Meat,No
+2026-11-28,Cloud Kitchen,Prepared Food,Yes
+2026-11-28,Cloud Kitchen,Vegetables,No
+2026-11-28,Supermarket,Bakery,No
+2026-11-28,Supermarket,Dairy,Yes
+2026-11-28,Supermarket,Fruits,No
+2026-11-28,Supermarket,Meat,No
+2026-11-28,Supermarket,Prepared Food,No
+2026-11-28,Supermarket,Vegetables,No
+2026-11-29,Restaurant,Bakery,No
+2026-11-29,Restaurant,Dairy,No
+2026-11-29,Restaurant,Fruits,No
+2026-11-29,Restaurant,Meat,No
+2026-11-29,Restaurant,Prepared Food,No
+2026-11-29,Restaurant,Vegetables,No
+2026-11-29,Cafeteria,Bakery,No
+2026-11-29,Cafeteria,Dairy,No
+2026-11-29,Cafeteria,Fruits,No
+2026-11-29,Cafeteria,Meat,No
+2026-11-29,Cafeteria,Prepared Food,Yes
+2026-11-29,Cafeteria,Vegetables,No
+2026-11-29,Cloud Kitchen,Bakery,No
+2026-11-29,Cloud Kitchen,Dairy,No
+2026-11-29,Cloud Kitchen,Fruits,No
+2026-11-29,Cloud Kitchen,Meat,No
+2026-11-29,Cloud Kitchen,Prepared Food,Yes
+2026-11-29,Cloud Kitchen,Vegetables,No
+2026-11-29,Supermarket,Bakery,No
+2026-11-29,Supermarket,Dairy,No
+2026-11-29,Supermarket,Fruits,No
+2026-11-29,Supermarket,Meat,Yes
+2026-11-29,Supermarket,Prepared Food,No
+2026-11-29,Supermarket,Vegetables,No
